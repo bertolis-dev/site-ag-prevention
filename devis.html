@@ -130,6 +130,8 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--trait)
     <form id="devis-form" action="https://mobile.ag-prevention.com/api/devis" method="POST">
       <!-- Anti-spam (piège à robots, laisser vide) -->
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <!-- Anti-robot : horodatage d'ouverture de la page (un envoi en moins de 3 s est rejeté côté serveur). -->
+      <input type="hidden" name="_t" id="form-loadts">
 
       <fieldset>
         <legend>Le maître d'ouvrage</legend>
@@ -260,7 +262,7 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--trait)
           </div>
           <div class="champ">
             <label for="montant">Montant des travaux (€ HT)</label>
-            <input id="montant" name="Montant des travaux HT (euros)" type="number" min="0" step="1000" inputmode="numeric" placeholder="Ex. 850000">
+            <input id="montant" name="Montant des travaux HT (euros)" type="number" min="0" step="any" inputmode="numeric" placeholder="Ex. 850000">
           </div>
           <div class="champ">
             <label for="categorie">Catégorie SPS</label>
@@ -527,6 +529,37 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--trait)
     });
   })();
 
+  // Anti-robot : on horodate l'ouverture de la page dans le champ caché « _t ».
+  // Le serveur rejette un envoi fait en moins de 3 secondes (un humain ne remplit
+  // pas ce formulaire aussi vite). Posé au chargement, jamais remis à zéro ensuite.
+  (function () {
+    var t = document.getElementById("form-loadts");
+    if (t) t.value = String(Date.now());
+  })();
+
+  // « Je ne sais pas encore » est exclusif des autres missions : le cocher décoche
+  // les autres, et cocher une autre mission le décoche.
+  (function () {
+    var cases = document.querySelectorAll('input[name="Mission souhaitee"]');
+    if (!cases.length) return;
+    var nsp = null;
+    Array.prototype.forEach.call(cases, function (c) {
+      if (c.value === "Je ne sais pas encore") nsp = c;
+    });
+    if (!nsp) return;
+    Array.prototype.forEach.call(cases, function (c) {
+      c.addEventListener("change", function () {
+        if (c === nsp) {
+          if (nsp.checked) {
+            Array.prototype.forEach.call(cases, function (o) { if (o !== nsp) o.checked = false; });
+          }
+        } else if (c.checked) {
+          nsp.checked = false;
+        }
+      });
+    });
+  })();
+
   // Soumission du formulaire vers la fonction Graph (/api/devis) : envoi des
   // e-mails depuis contact@ag-prevention.com, puis redirection vers « Merci ».
   (function () {
@@ -540,8 +573,63 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--trait)
       status.className = "aide" + (cls ? " " + cls : "");
     }
 
+    // Contrôles AVANT envoi. Ils s'AJOUTENT au filtre serveur (api/devis/antispam.js),
+    // ils ne le remplacent pas : un robot qui appelle la fonction directement est
+    // arrêté côté serveur, ceux-ci guident surtout un vrai visiteur.
+    var URL_RE = /(https?:\/\/|www\.)/i;
+    function val(id) { var el = document.getElementById(id); return el ? (el.value || "").trim() : ""; }
+    function missionCochee(v) {
+      var ok = false;
+      Array.prototype.forEach.call(form.querySelectorAll('input[name="Mission souhaitee"]'), function (c) {
+        if (c.checked && c.value === v) ok = true;
+      });
+      return ok;
+    }
+    function validerSaisie() {
+      // Nom du représentant : obligatoire et contenant des lettres.
+      var nom = val("nom");
+      if (!nom || !/[a-zà-ÿ]/i.test(nom)) {
+        return { msg: "Indiquez le nom du représentant (il doit contenir des lettres).", focus: "nom" };
+      }
+      // SIRET : facultatif, mais s'il est rempli : 9 chiffres (SIREN) ou 14 (SIRET), espaces tolérés.
+      var siretChiffres = val("siret").replace(/[\s.\-]/g, "");
+      if (siretChiffres && !/^\d{9}$|^\d{14}$/.test(siretChiffres)) {
+        return { msg: "Le SIRET doit comporter 9 chiffres (SIREN) ou 14 chiffres (SIRET).", focus: "siret" };
+      }
+      // Aucune adresse web dans les champs d'identité et d'adresse.
+      var champs = [
+        ["societe", "la raison sociale"],
+        ["adresse-moa", "l'adresse du maître d'ouvrage"],
+        ["nom", "le nom du représentant"],
+        ["secteur", "le secteur d'activité"],
+        ["lieu", "l'adresse du chantier"]
+      ];
+      for (var i = 0; i < champs.length; i++) {
+        if (URL_RE.test(val(champs[i][0]))) {
+          return { msg: "Merci de ne pas indiquer d'adresse web dans " + champs[i][1] + ".", focus: champs[i][0] };
+        }
+      }
+      // Coordination SPS cochée : le montant des travaux doit être supérieur à 0.
+      if (missionCochee("Coordination SPS")) {
+        var montant = parseFloat(val("montant").replace(/[^0-9.]/g, ""));
+        if (!isFinite(montant) || montant <= 0) {
+          return { msg: "Pour une coordination SPS, indiquez le montant des travaux (supérieur à 0).", focus: "montant" };
+        }
+      }
+      return null;
+    }
+
     form.addEventListener("submit", async function (e) {
       e.preventDefault(); // (la validation « required » du navigateur a déjà eu lieu)
+
+      // Contrôles de la page avant tout envoi (voir validerSaisie ci-dessus).
+      var souci = validerSaisie();
+      if (souci) {
+        setStatus(souci.msg, "warn");
+        var cible = document.getElementById(souci.focus);
+        if (cible) cible.focus();
+        return;
+      }
 
       // Rassemble les champs (les cases multiples -> tableaux).
       var fd = new FormData(form);
