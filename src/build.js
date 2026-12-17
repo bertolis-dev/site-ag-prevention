@@ -6,7 +6,14 @@ const fs = require('fs');
 const path = require('path');
 const OUT = process.argv[2];
 const CSS_SRC = fs.existsSync(path.join(__dirname, 'site.css')) ? path.join(__dirname, 'site.css') : path.join(OUT, 'css/site.css');
-const CSS = fs.readFileSync(CSS_SRC, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};:,>])\s*/g, '$1').replace(/;}/g, '}').trim();
+const MIN = (c) => c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};:,>])\s*/g, '$1').replace(/;}/g, '}').trim();
+// Les décorations de fin d'année (blocs FETES et FLOCONS) vont dans css/fetes.css,
+// chargé seulement pendant les fêtes et sans bloquer l'affichage.
+const RAW = fs.readFileSync(CSS_SRC, 'utf8');
+const FETES_RE = /\/\* (FETES|FLOCONS)-START[\s\S]*?\1-END \*\//g;
+const CSS = MIN(RAW.replace(FETES_RE, ''));
+fs.mkdirSync(path.join(OUT, 'css'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'css/fetes.css'), MIN((RAW.match(FETES_RE) || []).join('\n')));
 
 const NAV = [
   ['index.html', 'Accueil'],
@@ -84,7 +91,7 @@ const gallery = `<section class="gallery-sec" aria-labelledby="h-terrain">
   <p class="wide small gal-note">Photos d’illustration.</p>
 </section>`;
 
-const HAT = '<svg class="hat" viewBox="0 0 120 100" aria-hidden="true" focusable="false"><path d="M16 80C22 44 44 10 72 10c20 0 33 13 38 32-11-7-21-6-26 3 2 12 9 24 12 35z" fill="#b3262e"/><path d="M72 10c20 0 33 13 38 32-6-4-12-5-17-4-2-13-10-23-21-28z" fill="#8f1d24"/><rect x="6" y="70" width="100" height="22" rx="11" fill="#fff" stroke="#e3ddd0" stroke-width="2"/><circle cx="108" cy="46" r="11" fill="#fff" stroke="#e3ddd0" stroke-width="2"/></svg>';
+const HAT = '<svg class="hat" viewBox="0 0 100 90" aria-hidden="true" focusable="false"><path d="M14 66C18 38 38 12 60 12c18 0 29 13 32 32l-8 5c-3-11-8-16-13-12 3 9 5 19 6 29z" fill="#b3262e"/><path d="M60 12c18 0 29 13 32 32l-8 5c-2-9-6-14-10-14-2-11-7-19-14-23z" fill="#8f1d24"/><rect x="6" y="60" width="80" height="20" rx="10" fill="#fff" stroke="#e3ddd0" stroke-width="2"/><circle cx="89" cy="52" r="9.5" fill="#fff" stroke="#e3ddd0" stroke-width="2"/></svg>';
 const logo = (w, lazy) => `<span class="lc"><img src="img/logo-ag-prevention.png" alt="AG Prévention" width="1710" height="528"${lazy ? ' loading="lazy"' : ''}></span>${HAT}`;
 
 function header(active) {
@@ -157,10 +164,11 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical
 <link rel="apple-touch-icon" href="img/favicon-180.png">
 ${(n => n ? '<link rel="preload" as="image" href="img/photos/' + n + '-800.webp" imagesrcset="img/photos/' + n + '-800.webp 800w, img/photos/' + n + '-1280.webp 1280w" imagesizes="(max-width: 800px) 100vw, 1240px" fetchpriority="high">\n' : '')(file === 'index.html' ? 'grues' : HERO_IMG[file])}<style>${CSS}</style>
 ${noindex ? '' : ldScript(file, title, crumbs, jsonld)}
-<script>var d=new Date(),m=d.getMonth(),j=d.getDate();document.documentElement.className='js'+(m==11||(m==0&&j<=7)?' noel':'')</script>
+<script>var d=new Date(),m=d.getMonth(),j=d.getDate();document.documentElement.className='js'+(m==11||(m==0&&j<=7)?' noel':'');if(m==11||(m==0&&j<=7)){var l=document.createElement('link');l.rel='stylesheet';l.href='css/fetes.css';document.head.appendChild(l)}</script>
 </head>
 <body${mbar(file) ? ' class="has-mbar"' : ''}>
 <a class="skip" href="#main">Aller au contenu</a>
+<div class="neige" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>
 <div class="fetes"><p><span aria-hidden="true">✦</span> <span class="l">Toute l’équipe d’AG Prévention vous souhaite de <span class="c">belles fêtes de fin d’année</span> et une année 2027 en toute sécurité</span><span class="m c">Belles fêtes de fin d’année</span> <span aria-hidden="true">✦</span></p></div>
 ${header(file)}
 <main id="main">
