@@ -11,9 +11,11 @@ const MIN = (c) => c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').repla
 // chargé seulement pendant les fêtes et sans bloquer l'affichage.
 const RAW = fs.readFileSync(CSS_SRC, 'utf8');
 const FETES_RE = /\/\* (FETES|FLOCONS)-START[\s\S]*?\1-END \*\//g;
-const CSS = MIN(RAW.replace(FETES_RE, ''));
+const HALLO_RE = /\/\* HALLO-START[\s\S]*?HALLO-END \*\//g;
+const CSS = MIN(RAW.replace(FETES_RE, '').replace(HALLO_RE, ''));
 fs.mkdirSync(path.join(OUT, 'css'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'css/fetes.css'), MIN((RAW.match(FETES_RE) || []).join('\n')));
+fs.writeFileSync(path.join(OUT, 'css/halloween.css'), MIN((RAW.match(HALLO_RE) || []).join('\n')));
 
 const NAV = [
   ['index.html', 'Accueil'],
@@ -92,7 +94,8 @@ const gallery = `<section class="gallery-sec" aria-labelledby="h-terrain">
 </section>`;
 
 const HAT = '<svg class="hat" viewBox="0 0 100 90" aria-hidden="true" focusable="false"><path d="M14 66C18 38 38 12 60 12c18 0 29 13 32 32l-8 5c-3-11-8-16-13-12 3 9 5 19 6 29z" fill="#b3262e"/><path d="M60 12c18 0 29 13 32 32l-8 5c-2-9-6-14-10-14-2-11-7-19-14-23z" fill="#8f1d24"/><rect x="6" y="60" width="80" height="20" rx="10" fill="#fff" stroke="#e3ddd0" stroke-width="2"/><circle cx="89" cy="52" r="9.5" fill="#fff" stroke="#e3ddd0" stroke-width="2"/></svg>';
-const logo = (w, lazy) => `<span class="lc"><img src="img/logo-ag-prevention.png" alt="AG Prévention" width="1710" height="528"${lazy ? ' loading="lazy"' : ''}></span>${HAT}`;
+const WITCH = '<svg class="hat-h" viewBox="0 0 100 90" aria-hidden="true" focusable="false"><path d="M26 64C32 46 42 30 52 19C58 12 66 8 76 5C69 13 65 22 66 31C67 43 71 54 75 64Z" fill="#1c2b45"/><path d="M52 19C58 12 66 8 76 5C69 13 65 22 66 31C67 43 71 54 75 64H62C60 48 57 32 52 19Z" fill="#0b1424"/><ellipse cx="50" cy="68" rx="47" ry="10" fill="#0b1424"/><ellipse cx="50" cy="66" rx="40" ry="6" fill="#1c2b45"/><path d="M27 56Q50 62 73 56L75 64Q50 70 25 64Z" fill="#c9a96a"/><rect x="44" y="56.5" width="12" height="10" rx="1.5" fill="none" stroke="#e07a1f" stroke-width="2.4"/></svg>';
+const logo = (w, lazy) => `<span class="lc"><img src="img/logo-ag-prevention.png" alt="AG Prévention" width="1710" height="528"${lazy ? ' loading="lazy"' : ''}></span>${HAT}${WITCH}`;
 
 function header(active) {
   const links = NAV.map(([h, l]) => `<li><a href="${h}"${h === active ? ' aria-current="page"' : ''}>${l}</a></li>`).join('');
@@ -164,12 +167,13 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical
 <link rel="apple-touch-icon" href="img/favicon-180.png">
 ${(n => n ? '<link rel="preload" as="image" href="img/photos/' + n + '-800.webp" imagesrcset="img/photos/' + n + '-800.webp 800w, img/photos/' + n + '-1280.webp 1280w" imagesizes="(max-width: 800px) 100vw, 1240px" fetchpriority="high">\n' : '')(file === 'index.html' ? 'grues' : HERO_IMG[file])}<style>${CSS}</style>
 ${noindex ? '' : ldScript(file, title, crumbs, jsonld)}
-<script>var d=new Date(),m=d.getMonth(),j=d.getDate();document.documentElement.className='js'+(m==11||(m==0&&j<=7)?' noel':'');if(m==11||(m==0&&j<=7)){var l=document.createElement('link');l.rel='stylesheet';l.href='css/fetes.css';document.head.appendChild(l)}</script>
+<script>(function(){var d=new Date(),m=d.getMonth(),j=d.getDate(),q=(location.search.match(/[?&]theme=(noel|halloween)/)||[])[1],t=q||(m==11||(m==0&&j<=7)?'noel':(m==9&&j>=20)||(m==10&&j<=1)?'halloween':'');document.documentElement.className='js'+(t=='noel'?' noel':t?' hallo':'');if(t){var l=document.createElement('link');l.rel='stylesheet';l.href='css/'+(t=='noel'?'fetes':'halloween')+'.css';document.head.appendChild(l)}})()</script>
 </head>
 <body${mbar(file) ? ' class="has-mbar"' : ''}>
 <a class="skip" href="#main">Aller au contenu</a>
 <div class="neige" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i></div>
-<div class="fetes"><p><span aria-hidden="true">✦</span> <span class="l">Toute l’équipe d’AG Prévention vous souhaite de <span class="c">belles fêtes de fin d’année</span> et une année 2027 en toute sécurité</span><span class="m c">Belles fêtes de fin d’année</span> <span aria-hidden="true">✦</span></p></div>
+<div class="hallo-b"><p><span aria-hidden="true">✦</span> <span class="l">Toute l’équipe d’AG Prévention vous souhaite un <span class="c">joyeux Halloween</span> : ici, les seules frayeurs sont sur les décors, jamais sur le chantier</span><span class="m">Joyeux <span class="c">Halloween</span></span> <span aria-hidden="true">✦</span></p></div>
+<div class="fetes"><p><span aria-hidden="true">✦</span> <span class="l">Toute l’équipe d’AG Prévention vous souhaite de <span class="c">belles fêtes de fin d’année</span> et une excellente année en toute sécurité</span><span class="m c">Belles fêtes de fin d’année</span> <span aria-hidden="true">✦</span></p></div>
 ${header(file)}
 <main id="main">
 ${body.replace('%%HEROIMG%%', HERO_IMG[file] ? `<div class="wide">${pic(HERO_IMG[file], 'ph phero-img', true)}</div>` : '')}

@@ -45,3 +45,13 @@ Les pages `.html` sont **générées** : ne pas les modifier à la main.
 
 La page « Nos réalisations » apparaît automatiquement (menu, pied de page, plan du site)
 dès que la liste `REALISATIONS` de `src/build.js` contient au moins une opération réelle.
+
+## Décorations saisonnières
+
+Elles s'affichent seules, selon la date du visiteur :
+- **Halloween** : du 20 octobre au 1er novembre (chapeau de sorcière, citrouilles, chauves-souris) ;
+- **Fêtes de fin d'année** : du 1er décembre au 7 janvier (bonnet, guirlande, flocons).
+
+Pour les voir à tout moment : ajouter `?theme=halloween` ou `?theme=noel` à l'adresse d'une page.
+Leurs styles sont dans `src/site.css` (blocs `HALLO`, `FETES` et `FLOCONS`) et sont générés dans
+`css/halloween.css` et `css/fetes.css`, chargés uniquement pendant la période.
