@@ -34,3 +34,14 @@ Pour le domaine `ag-prevention.com` :
   (et, en option, les **AAAA** IPv6 correspondantes).
 
 GitHub redirige alors automatiquement l'apex vers `www` et délivre le HTTPS.
+
+## Modifier le site
+
+Les pages `.html` sont **générées** : ne pas les modifier à la main.
+
+1. Modifier `src/build.js` (contenu des pages) ou `src/site.css` (styles).
+2. Régénérer depuis la racine du dépôt : `node src/build.js .`
+3. Vérifier, puis passer par une branche et une Pull Request.
+
+La page « Nos réalisations » apparaît automatiquement (menu, pied de page, plan du site)
+dès que la liste `REALISATIONS` de `src/build.js` contient au moins une opération réelle.
