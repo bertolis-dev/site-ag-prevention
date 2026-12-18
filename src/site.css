@@ -435,7 +435,7 @@ main>section:not(:first-child):not([id]),footer{content-visibility:auto;contain-
 
 /* ===== Fêtes de fin d'année (actif du 1er décembre au 7 janvier, classe .noel) ===== */
 .hat,.fetes,.hat-h,.hallo-b,.hat-p,.hat-j,.paq-b,.jui-b,.neige{display:none}
-.noel .logo .hat{display:block;position:absolute;width:calc(var(--w)*.13);left:calc(var(--w)*.024);top:calc(var(--w)*-.058);transform:rotate(-4deg);transform-origin:45% 80%;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(11,20,36,.18))}
+.noel .logo .hat{display:block;position:absolute;width:calc(var(--w)*.1189);left:calc(var(--w)*.0216);top:calc(var(--w)*-.0380);pointer-events:none}
 .noel .fetes{display:block;position:relative;overflow:hidden;background:#0b1424;color:#f3e6c8;text-align:center;font-size:13.5px;font-weight:500;letter-spacing:.01em;line-height:1.3;padding:9px 16px}
 .fetes p{position:relative;z-index:1;margin:0}
 .fetes .c{color:#e2c78f;font-weight:600}
