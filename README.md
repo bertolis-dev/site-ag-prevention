@@ -49,9 +49,12 @@ dès que la liste `REALISATIONS` de `src/build.js` contient au moins une opérat
 ## Décorations saisonnières
 
 Elles s'affichent seules, selon la date du visiteur :
-- **Halloween** : du 20 octobre au 1er novembre (chapeau de sorcière, citrouilles, chauves-souris) ;
-- **Fêtes de fin d'année** : du 1er décembre au 7 janvier (bonnet, guirlande, flocons).
+- **Pâques** : du dimanche des Rameaux au lundi de Pâques (date calculée chaque année) ;
+- **14 Juillet** : du 10 au 15 juillet ;
+- **Halloween** : du 20 octobre au 1er novembre ;
+- **Fêtes de fin d'année** : du 1er décembre au 7 janvier.
 
-Pour les voir à tout moment : ajouter `?theme=halloween` ou `?theme=noel` à l'adresse d'une page.
-Leurs styles sont dans `src/site.css` (blocs `HALLO`, `FETES` et `FLOCONS`) et sont générés dans
-`css/halloween.css` et `css/fetes.css`, chargés uniquement pendant la période.
+Pour les voir à tout moment : ajouter `?theme=paques`, `?theme=juillet`, `?theme=halloween` ou
+`?theme=noel` à l'adresse d'une page. Leurs styles sont dans `src/site.css` (blocs `PAQUES`,
+`JUILLET`, `HALLO`, `FETES` et `FLOCONS`) et sont générés dans `css/`, chargés uniquement
+pendant la période.
